@@ -1,0 +1,2157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chat Registration - Apartment Management</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary-gradient: linear-gradient(135deg, #3b82f6 0%, #1e40af 100%);
+            --primary-color: #3b82f6;
+            --primary-dark: #1e40af;
+            --secondary-color: #dbeafe;
+            --text-dark: #f8fafc;
+            --text-light: #cbd5e1;
+            --bg-dark: #0f172a;
+            --bg-darker: #020617;
+            --surface-glass: rgba(15, 23, 42, 0.7);
+            --white: #ffffff;
+            --success-color: #10b981;
+            --shadow-sm: 0 2px 4px rgba(0, 0, 0, 0.3);
+            --shadow-md: 0 4px 6px rgba(0, 0, 0, 0.4);
+            --shadow-lg: 0 10px 25px rgba(0, 0, 0, 0.5);
+            --glass-border: rgba(255, 255, 255, 0.1);
+            --glass-shine: rgba(255, 255, 255, 0.05);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 50%, #0f172a 100%);
+            color: var(--text-dark);
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: 
+                radial-gradient(circle at 20% 50%, rgba(59, 130, 246, 0.1) 0%, transparent 50%),
+                radial-gradient(circle at 80% 80%, rgba(30, 64, 175, 0.1) 0%, transparent 50%);
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        /* Header */
+        .header {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            background: var(--surface-glass);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border-bottom: 1px solid var(--glass-border);
+            padding: 16px 20px;
+            box-shadow: 0 4px 30px rgba(0, 0, 0, 0.3);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 100;
+        }
+
+        .header-right {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+        }
+
+        .call-support-btn {
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            background: var(--surface-glass);
+            backdrop-filter: blur(10px);
+            border: 1px solid var(--glass-border);
+            color: var(--success-color);
+            font-size: 18px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .call-support-btn:hover {
+            transform: scale(1.1);
+            background: rgba(16, 185, 129, 0.1);
+            border-color: var(--success-color);
+            box-shadow: 0 0 20px rgba(16, 185, 129, 0.3);
+        }
+
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .ai-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #1e293b 0%, #334155 100%);
+            border: 2px solid rgba(59, 130, 246, 0.5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--white);
+            font-weight: 600;
+            font-size: 14px;
+            box-shadow: 0 0 15px rgba(59, 130, 246, 0.3);
+        }
+
+        .header-info h3 {
+            font-size: 16px;
+            font-weight: 600;
+            color: var(--text-dark);
+            text-shadow: 0 2px 10px rgba(0, 0, 0, 0.5);
+        }
+
+        .header-info p {
+            font-size: 10px;
+            color: var(--text-light);
+            margin-top: 2px;
+        }
+
+        .status-dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: var(--success-color);
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        .ai-toggle-btn {
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            background: var(--primary-gradient);
+            border: none;
+            color: var(--white);
+            font-size: 18px;
+            cursor: pointer;
+            box-shadow: var(--shadow-md);
+            transition: transform 0.3s ease;
+        }
+
+        .ai-toggle-btn:hover {
+            transform: scale(1.1);
+        }
+
+        /* Progress Bar */
+        .progress-container {
+            position: fixed;
+            top: 72px;
+            left: 0;
+            right: 0;
+            background: var(--surface-glass);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border-bottom: 1px solid var(--glass-border);
+            padding: 12px 20px;
+            box-shadow: var(--shadow-sm);
+            z-index: 99;
+        }
+
+        .progress-bar {
+            height: 6px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            overflow: hidden;
+            border: 1px solid var(--glass-border);
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: var(--primary-gradient);
+            border-radius: 10px;
+            transition: width 0.5s ease;
+        }
+
+        .progress-text {
+            font-size: 12px;
+            color: var(--text-light);
+            margin-top: 6px;
+            text-align: center;
+        }
+
+        /* Chat Container */
+        .chat-container {
+            max-width: 480px;
+            margin: 0 auto;
+            padding: 140px 20px 100px;
+            min-height: 100vh;
+            position: relative;
+            z-index: 1;
+        }
+
+        /* Chat Messages */
+        .message {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            animation: slideIn 0.3s ease-out;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .message.bot {
+            flex-direction: row;
+        }
+
+        .message.user {
+            flex-direction: row-reverse;
+        }
+
+        .message-avatar {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            flex-shrink: 0;
+        }
+
+        .message-avatar.bot {
+            background: linear-gradient(135deg, #1e293b 0%, #334155 100%);
+            border: 2px solid rgba(59, 130, 246, 0.5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--white);
+            font-size: 12px;
+            font-weight: 600;
+            box-shadow: 0 0 15px rgba(59, 130, 246, 0.3);
+        }
+
+        .message-avatar.user {
+            background: linear-gradient(135deg, #48bb78 0%, #38a169 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--white);
+            font-size: 14px;
+        }
+
+        .message-bubble {
+            max-width: 70%;
+            padding: 14px 18px;
+            border-radius: 18px;
+            font-size: 15px;
+            line-height: 1.5;
+        }
+
+        .message.bot .message-bubble {
+            background: var(--surface-glass);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid var(--glass-border);
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+            border-bottom-left-radius: 4px;
+        }
+
+        .message.user .message-bubble {
+            background: linear-gradient(135deg, rgba(59, 130, 246, 0.3) 0%, rgba(30, 64, 175, 0.3) 100%);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(59, 130, 246, 0.5);
+            border-bottom-right-radius: 4px;
+            color: var(--text-dark);
+            box-shadow: 0 4px 20px rgba(59, 130, 246, 0.2);
+        }
+
+        /* Typing Indicator */
+        .typing-indicator {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .typing-dots {
+            display: flex;
+            gap: 4px;
+            padding: 14px 18px;
+            background: var(--surface-glass);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid var(--glass-border);
+            border-radius: 18px;
+            border-bottom-left-radius: 4px;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .typing-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--text-light);
+            animation: typing 1.4s infinite;
+        }
+
+        .typing-dot:nth-child(2) {
+            animation-delay: 0.2s;
+        }
+
+        .typing-dot:nth-child(3) {
+            animation-delay: 0.4s;
+        }
+
+        @keyframes typing {
+            0%, 60%, 100% { transform: translateY(0); }
+            30% { transform: translateY(-10px); }
+        }
+
+        /* Quick Reply Buttons */
+        .quick-replies {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 12px;
+            animation: slideIn 0.3s ease-out;
+        }
+
+        .quick-reply-btn {
+            padding: 10px 20px;
+            border: 1px solid var(--glass-border);
+            background: var(--surface-glass);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            color: var(--text-dark);
+            border-radius: 25px;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .quick-reply-btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.1), transparent);
+            transition: left 0.5s;
+        }
+
+        .quick-reply-btn:hover::before {
+            left: 100%;
+        }
+
+        .quick-reply-btn:hover {
+            background: linear-gradient(135deg, rgba(59, 130, 246, 0.3) 0%, rgba(30, 64, 175, 0.3) 100%);
+            border-color: var(--primary-color);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 20px rgba(59, 130, 246, 0.4);
+        }
+
+        /* Input Section */
+        .input-container {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: var(--surface-glass);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border-top: 1px solid var(--glass-border);
+            padding: 16px 20px;
+            box-shadow: 0 -4px 30px rgba(0, 0, 0, 0.3);
+            z-index: 100;
+        }
+
+        .input-wrapper {
+            max-width: 480px;
+            margin: 0 auto;
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .input-field {
+            flex: 1;
+            padding: 14px 20px;
+            border: 1px solid var(--glass-border);
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border-radius: 25px;
+            font-size: 15px;
+            outline: none;
+            color: var(--text-dark);
+        }
+
+        .input-field::placeholder {
+            color: var(--text-light);
+        }
+
+        .input-field:focus {
+            background: rgba(255, 255, 255, 0.08);
+            border-color: var(--primary-color);
+            box-shadow: 0 0 20px rgba(59, 130, 246, 0.2);
+        }
+
+        .input-btn {
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            border: none;
+            background: var(--primary-gradient);
+            color: var(--white);
+            font-size: 16px;
+            cursor: pointer;
+            transition: transform 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .input-btn:hover {
+            transform: scale(1.1);
+        }
+
+        .input-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        /* Animated Sound Wave Button */
+        .sound-wave-btn {
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            border: none;
+            background: #020617;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 2px;
+            padding: 8px;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.6), inset 0 1px 2px rgba(255, 255, 255, 0.1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .sound-wave-btn::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(59, 130, 246, 0.3), transparent);
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .sound-wave-btn:hover::before {
+            opacity: 1;
+            animation: ripple 1.5s infinite;
+        }
+
+        .sound-wave-btn:hover {
+            transform: scale(1.1);
+            box-shadow: 0 6px 25px rgba(59, 130, 246, 0.5), inset 0 1px 2px rgba(255, 255, 255, 0.15);
+        }
+
+        @keyframes ripple {
+            0% {
+                transform: scale(1);
+                opacity: 0.5;
+            }
+            50% {
+                transform: scale(1.3);
+                opacity: 0.2;
+            }
+            100% {
+                transform: scale(1.6);
+                opacity: 0;
+            }
+        }
+
+        .wave-bar-mini {
+            width: 3px;
+            height: 12px;
+            background: linear-gradient(180deg, #ffffff 0%, rgba(255, 255, 255, 0.7) 100%);
+            border-radius: 10px;
+            animation: waveMini 1s ease-in-out infinite;
+            box-shadow: 0 0 8px rgba(255, 255, 255, 0.5);
+        }
+
+        .wave-bar-mini:nth-child(1) {
+            animation-delay: 0s;
+            background: linear-gradient(180deg, #f472b6 0%, #ec4899 100%);
+        }
+
+        .wave-bar-mini:nth-child(2) {
+            animation-delay: 0.1s;
+            background: linear-gradient(180deg, #a78bfa 0%, #8b5cf6 100%);
+        }
+
+        .wave-bar-mini:nth-child(3) {
+            animation-delay: 0.2s;
+            background: linear-gradient(180deg, #60a5fa 0%, #3b82f6 100%);
+        }
+
+        .wave-bar-mini:nth-child(4) {
+            animation-delay: 0.3s;
+            background: linear-gradient(180deg, #34d399 0%, #10b981 100%);
+        }
+
+        .wave-bar-mini:nth-child(5) {
+            animation-delay: 0.2s;
+            background: linear-gradient(180deg, #fbbf24 0%, #f59e0b 100%);
+        }
+
+        @keyframes waveMini {
+            0%, 100% {
+                height: 8px;
+                opacity: 0.6;
+            }
+            50% {
+                height: 20px;
+                opacity: 1;
+            }
+        }
+
+        /* AI Assistant Sidebar */
+        .ai-sidebar {
+            position: fixed;
+            top: 0;
+            right: -100%;
+            width: 100%;
+            max-width: 400px;
+            height: 100vh;
+            background: var(--surface-glass);
+            backdrop-filter: blur(30px);
+            -webkit-backdrop-filter: blur(30px);
+            border-left: 1px solid var(--glass-border);
+            box-shadow: -5px 0 30px rgba(0, 0, 0, 0.5);
+            transition: right 0.3s ease;
+            z-index: 1000;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .ai-sidebar.open {
+            right: 0;
+        }
+
+        .ai-sidebar-header {
+            background: var(--primary-gradient);
+            color: var(--white);
+            padding: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .ai-sidebar-header h2 {
+            font-size: 18px;
+        }
+
+        .close-sidebar-btn {
+            background: none;
+            border: none;
+            color: var(--white);
+            font-size: 24px;
+            cursor: pointer;
+            padding: 0;
+            width: 32px;
+            height: 32px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .help-cards {
+            flex: 1;
+            overflow-y: auto;
+            padding: 20px;
+        }
+
+        .help-card {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border: 1px solid var(--glass-border);
+            border-radius: 12px;
+            padding: 16px;
+            margin-bottom: 12px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .help-card:hover {
+            box-shadow: 0 4px 20px rgba(59, 130, 246, 0.3);
+            transform: translateY(-2px);
+            border-color: var(--primary-color);
+            background: rgba(59, 130, 246, 0.1);
+        }
+
+        .help-card-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 8px;
+        }
+
+        .help-card-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            background: linear-gradient(135deg, rgba(59, 130, 246, 0.3) 0%, rgba(30, 64, 175, 0.3) 100%);
+            border: 1px solid var(--glass-border);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+        }
+
+        .help-card h3 {
+            font-size: 15px;
+            font-weight: 600;
+        }
+
+        .help-card p {
+            font-size: 13px;
+            color: var(--text-light);
+            line-height: 1.4;
+        }
+
+        .sidebar-chat {
+            border-top: 1px solid var(--glass-border);
+            padding: 16px;
+            background: rgba(0, 0, 0, 0.2);
+        }
+
+        .sidebar-chat-input {
+            display: flex;
+            gap: 8px;
+        }
+
+        .sidebar-chat-input input {
+            flex: 1;
+            padding: 10px 16px;
+            border: 1px solid var(--glass-border);
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border-radius: 20px;
+            font-size: 14px;
+            outline: none;
+            color: var(--text-dark);
+        }
+
+        .sidebar-chat-input input::placeholder {
+            color: var(--text-light);
+        }
+
+        .sidebar-chat-input button {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background: var(--primary-gradient);
+            border: none;
+            color: var(--white);
+            cursor: pointer;
+        }
+
+        /* Rating Overlay */
+        .rating-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.9);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 2000;
+        }
+
+        .rating-overlay.active {
+            display: flex;
+            animation: fadeIn 0.3s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .rating-modal {
+            background: var(--surface-glass);
+            backdrop-filter: blur(30px);
+            -webkit-backdrop-filter: blur(30px);
+            border: 1px solid var(--glass-border);
+            border-radius: 20px;
+            padding: 40px;
+            text-align: center;
+            max-width: 400px;
+            width: 90%;
+            animation: scaleIn 0.3s ease;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+        }
+
+        @keyframes scaleIn {
+            from {
+                transform: scale(0.8);
+                opacity: 0;
+            }
+            to {
+                transform: scale(1);
+                opacity: 1;
+            }
+        }
+
+        .success-icon {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            background: var(--primary-gradient);
+            margin: 0 auto 24px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 40px;
+            color: var(--white);
+        }
+
+        .rating-modal h2 {
+            font-size: 24px;
+            margin-bottom: 12px;
+        }
+
+        .rating-modal p {
+            color: var(--text-light);
+            margin-bottom: 24px;
+        }
+
+        /* File Upload Styles */
+        .file-upload-area {
+            border: 2px dashed var(--glass-border);
+            background: rgba(255, 255, 255, 0.03);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border-radius: 16px;
+            padding: 30px;
+            margin: 20px 0;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .file-upload-area:hover {
+            border-color: var(--primary-color);
+            background: rgba(59, 130, 246, 0.1);
+        }
+
+        .file-upload-area.dragging {
+            border-color: var(--primary-color);
+            background: rgba(59, 130, 246, 0.2);
+            transform: scale(1.02);
+        }
+
+        .upload-icon {
+            font-size: 48px;
+            margin-bottom: 12px;
+            color: var(--primary-color);
+        }
+
+        .upload-text {
+            font-size: 15px;
+            color: var(--text-light);
+            margin-bottom: 8px;
+        }
+
+        .upload-hint {
+            font-size: 13px;
+            color: var(--text-light);
+            opacity: 0.7;
+        }
+
+        .uploaded-file {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 16px;
+            background: rgba(16, 185, 129, 0.1);
+            border: 1px solid rgba(16, 185, 129, 0.3);
+            border-radius: 12px;
+            margin-top: 12px;
+        }
+
+        .uploaded-file-icon {
+            font-size: 24px;
+            color: var(--success-color);
+        }
+
+        .uploaded-file-info {
+            flex: 1;
+            text-align: left;
+        }
+
+        .uploaded-file-name {
+            font-size: 14px;
+            color: var(--text-dark);
+            font-weight: 500;
+        }
+
+        .uploaded-file-size {
+            font-size: 12px;
+            color: var(--text-light);
+        }
+
+        .remove-file-btn {
+            background: none;
+            border: none;
+            color: #ef4444;
+            font-size: 20px;
+            cursor: pointer;
+            padding: 4px;
+            transition: transform 0.2s;
+        }
+
+        .remove-file-btn:hover {
+            transform: scale(1.2);
+        }
+
+        /* AI Visualizer Screen */
+        .ai-visualizer-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.95);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 3000;
+            flex-direction: column;
+        }
+
+        .ai-visualizer-overlay.active {
+            display: flex;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .visualizer-container {
+            text-align: center;
+            padding: 40px;
+        }
+
+        .ai-wave-container {
+            width: 300px;
+            height: 150px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            margin: 0 auto 30px;
+        }
+
+        .ai-wave-bar {
+            width: 6px;
+            height: 20px;
+            background: var(--primary-gradient);
+            border-radius: 10px;
+            animation: waveAnimation 1s ease-in-out infinite;
+        }
+
+        .ai-wave-bar:nth-child(2) { animation-delay: 0.1s; }
+        .ai-wave-bar:nth-child(3) { animation-delay: 0.2s; }
+        .ai-wave-bar:nth-child(4) { animation-delay: 0.3s; }
+        .ai-wave-bar:nth-child(5) { animation-delay: 0.4s; }
+        .ai-wave-bar:nth-child(6) { animation-delay: 0.5s; }
+        .ai-wave-bar:nth-child(7) { animation-delay: 0.4s; }
+        .ai-wave-bar:nth-child(8) { animation-delay: 0.3s; }
+        .ai-wave-bar:nth-child(9) { animation-delay: 0.2s; }
+        .ai-wave-bar:nth-child(10) { animation-delay: 0.1s; }
+
+        @keyframes waveAnimation {
+            0%, 100% { height: 20px; }
+            50% { height: 100px; }
+        }
+
+        .visualizer-text {
+            font-size: 18px;
+            color: var(--text-dark);
+            margin-bottom: 12px;
+        }
+
+        .visualizer-status {
+            font-size: 14px;
+            color: var(--text-light);
+            margin-bottom: 30px;
+        }
+
+        .close-visualizer-btn {
+            padding: 14px 32px;
+            background: rgba(239, 68, 68, 0.2);
+            border: 1px solid rgba(239, 68, 68, 0.5);
+            color: #ef4444;
+            border-radius: 25px;
+            font-size: 16px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .close-visualizer-btn:hover {
+            background: rgba(239, 68, 68, 0.3);
+            transform: scale(1.05);
+        }
+
+        /* Location Permission Dialog */
+        .location-dialog {
+            background: var(--surface-glass);
+            backdrop-filter: blur(30px);
+            -webkit-backdrop-filter: blur(30px);
+            border: 1px solid var(--glass-border);
+            border-radius: 16px;
+            padding: 24px;
+            margin: 16px 0;
+            animation: slideIn 0.3s ease-out;
+        }
+
+        .location-dialog-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+
+        .location-icon {
+            font-size: 32px;
+            color: var(--primary-color);
+        }
+
+        .location-dialog h4 {
+            font-size: 16px;
+            margin-bottom: 8px;
+        }
+
+        .location-dialog p {
+            font-size: 14px;
+            color: var(--text-light);
+            margin-bottom: 16px;
+            line-height: 1.5;
+        }
+
+        .location-buttons {
+            display: flex;
+            gap: 10px;
+        }
+
+        .location-btn {
+            flex: 1;
+            padding: 12px;
+            border-radius: 12px;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .location-btn-primary {
+            background: var(--primary-gradient);
+            border: none;
+            color: var(--white);
+        }
+
+        .location-btn-secondary {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--glass-border);
+            color: var(--text-dark);
+        }
+
+        .location-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 20px rgba(59, 130, 246, 0.3);
+        }
+
+        /* Apartment Dropdown */
+        .apartment-dropdown {
+            background: var(--surface-glass);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid var(--glass-border);
+            border-radius: 16px;
+            padding: 16px;
+            margin-top: 12px;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+
+        .apartment-option {
+            padding: 14px;
+            border-radius: 12px;
+            margin-bottom: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: 1px solid transparent;
+        }
+
+        .apartment-option:hover {
+            background: rgba(59, 130, 246, 0.1);
+            border-color: var(--primary-color);
+        }
+
+        .apartment-name {
+            font-size: 15px;
+            font-weight: 500;
+            margin-bottom: 4px;
+        }
+
+        .apartment-location {
+            font-size: 13px;
+            color: var(--text-light);
+        }
+
+        .apartment-distance {
+            font-size: 12px;
+            color: var(--success-color);
+            margin-top: 4px;
+        }
+
+        .stars {
+            display: flex;
+            gap: 12px;
+            justify-content: center;
+            margin-bottom: 32px;
+        }
+
+        .star {
+            font-size: 36px;
+            cursor: pointer;
+            transition: transform 0.2s ease;
+            color: #e2e8f0;
+        }
+
+        .star.active {
+            color: #fbbf24;
+        }
+
+        .star:hover {
+            transform: scale(1.2);
+        }
+
+        .continue-btn {
+            padding: 14px 40px;
+            background: var(--primary-gradient);
+            color: var(--white);
+            border: none;
+            border-radius: 25px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.3s ease;
+        }
+
+        .continue-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        /* Mobile Responsive */
+        @media (max-width: 480px) {
+            .ai-sidebar {
+                max-width: 100%;
+            }
+
+            .message-bubble {
+                max-width: 75%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <div class="header">
+        <div class="header-left">
+            <div class="ai-avatar">SA</div>
+            <div class="header-info">
+                <h3>Sarah AI Assistant</h3>
+                <p>Chat ID: <span id="chatSessionId">CH-2025-1234</span></p>
+            </div>
+        </div>
+        <div class="header-right">
+            <button class="call-support-btn" onclick="callSupport()" title="Call Support Executive">
+                <i class="fas fa-phone"></i>
+            </button>
+            <button class="ai-toggle-btn" onclick="toggleAISidebar()">
+                <i class="fas fa-bolt"></i>
+            </button>
+        </div>
+    </div>
+
+    <!-- Progress Bar -->
+    <div class="progress-container">
+        <div class="progress-bar">
+            <div class="progress-fill" id="progressFill" style="width: 0%"></div>
+        </div>
+        <div class="progress-text" id="progressText">0% Complete</div>
+    </div>
+
+    <!-- Chat Container -->
+    <div class="chat-container" id="chatContainer"></div>
+
+    <!-- Input Section -->
+    <div class="input-container">
+        <div class="input-wrapper">
+            <input type="text" class="input-field" id="userInput" placeholder="Type your message...">
+            <button class="sound-wave-btn" onclick="handleMicClick()" title="Talk to AI">
+                <div class="wave-bar-mini"></div>
+                <div class="wave-bar-mini"></div>
+                <div class="wave-bar-mini"></div>
+                <div class="wave-bar-mini"></div>
+                <div class="wave-bar-mini"></div>
+            </button>
+            <button class="input-btn" id="sendBtn" onclick="sendMessage()">
+                <i class="fas fa-paper-plane"></i>
+            </button>
+        </div>
+    </div>
+
+    <!-- AI Assistant Sidebar -->
+    <div class="ai-sidebar" id="aiSidebar">
+        <div class="ai-sidebar-header">
+            <h2>AI Assistant</h2>
+            <button class="close-sidebar-btn" onclick="toggleAISidebar()">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+        <div class="help-cards">
+            <div class="help-card" onclick="showHelpAnswer('documents')">
+                <div class="help-card-header">
+                    <div class="help-card-icon"><i class="fas fa-file-lines"></i></div>
+                    <h3>Documents Needed</h3>
+                </div>
+                <p>Learn what documents you need for verification</p>
+            </div>
+            <div class="help-card" onclick="showHelpAnswer('verification')">
+                <div class="help-card-header">
+                    <div class="help-card-icon"><i class="fas fa-shield-halved"></i></div>
+                    <h3>Verification Time</h3>
+                </div>
+                <p>How long does the verification process take?</p>
+            </div>
+            <div class="help-card" onclick="showHelpAnswer('amenities')">
+                <div class="help-card-header">
+                    <div class="help-card-icon"><i class="fas fa-dumbbell"></i></div>
+                    <h3>Amenities</h3>
+                </div>
+                <p>Explore available facilities and amenities</p>
+            </div>
+            <div class="help-card" onclick="showHelpAnswer('payments')">
+                <div class="help-card-header">
+                    <div class="help-card-icon"><i class="fas fa-wallet"></i></div>
+                    <h3>Payments</h3>
+                </div>
+                <p>Information about maintenance and payments</p>
+            </div>
+            <div class="help-card" onclick="showHelpAnswer('family')">
+                <div class="help-card-header">
+                    <div class="help-card-icon"><i class="fas fa-user-group"></i></div>
+                    <h3>Family Members</h3>
+                </div>
+                <p>How to add family members to your account</p>
+            </div>
+            <div class="help-card" onclick="showHelpAnswer('booking')">
+                <div class="help-card-header">
+                    <div class="help-card-icon"><i class="fas fa-calendar-days"></i></div>
+                    <h3>Facility Booking</h3>
+                </div>
+                <p>Book clubhouse, gym, and other facilities</p>
+            </div>
+            <div class="help-card" onclick="showHelpAnswer('visitors')">
+                <div class="help-card-header">
+                    <div class="help-card-icon"><i class="fas fa-user-plus"></i></div>
+                    <h3>Visitor Management</h3>
+                </div>
+                <p>Pre-approve visitors and manage entry</p>
+            </div>
+            <div class="help-card" onclick="showHelpAnswer('emergency')">
+                <div class="help-card-header">
+                    <div class="help-card-icon"><i class="fas fa-phone-volume"></i></div>
+                    <h3>Emergency Contacts</h3>
+                </div>
+                <p>Quick access to security and emergency numbers</p>
+            </div>
+        </div>
+        <div class="sidebar-chat">
+            <div class="sidebar-chat-input">
+                <input type="text" placeholder="Ask anything..." id="sidebarInput">
+                <button onclick="sendSidebarMessage()"><i class="fas fa-paper-plane"></i></button>
+            </div>
+        </div>
+    </div>
+
+    <!-- AI Visualizer Overlay -->
+    <div class="ai-visualizer-overlay" id="aiVisualizer">
+        <div class="visualizer-container">
+            <div class="ai-wave-container">
+                <div class="ai-wave-bar"></div>
+                <div class="ai-wave-bar"></div>
+                <div class="ai-wave-bar"></div>
+                <div class="ai-wave-bar"></div>
+                <div class="ai-wave-bar"></div>
+                <div class="ai-wave-bar"></div>
+                <div class="ai-wave-bar"></div>
+                <div class="ai-wave-bar"></div>
+                <div class="ai-wave-bar"></div>
+                <div class="ai-wave-bar"></div>
+            </div>
+            <div class="visualizer-text">Listening...</div>
+            <div class="visualizer-status">Speak now to interact with AI</div>
+            <button class="close-visualizer-btn" onclick="closeVisualizer()">End Conversation</button>
+        </div>
+    </div>
+
+    <!-- Rating Overlay -->        <div class="rating-overlay" id="ratingOverlay">
+        <div class="rating-modal">
+            <div class="success-icon"><i class="fas fa-check"></i></div>
+            <h2>Phase Complete! <i class="fas fa-party-horn"></i></h2>
+            <p>How was your experience?</p>
+            <div class="stars" id="ratingStars">
+                <span class="star" onclick="setRating(1)">★</span>
+                <span class="star" onclick="setRating(2)">★</span>
+                <span class="star" onclick="setRating(3)">★</span>
+                <span class="star" onclick="setRating(4)">★</span>
+                <span class="star" onclick="setRating(5)">★</span>
+            </div>
+            <button class="continue-btn" onclick="continueAfterRating()">Continue</button>
+        </div>
+    </div>
+
+    <script>
+        // Registration flow configuration
+        const registrationPhases = [
+            {
+                id: 1,
+                question: "Welcome back! 🎉 Since you've already signed in with Google, let's complete your apartment registration. Would you like me to find apartments near your current location?",
+                inputType: "location",
+                field: "locationPermission"
+            },
+            {
+                id: 2,
+                question: "Great! Now, please select your apartment:",
+                inputType: "apartmentSelect",
+                field: "apartment"
+            },
+            {
+                id: 3,
+                question: "Perfect choice! 🏢 What's your flat/unit number?",
+                inputType: "smartText",
+                field: "flatNumber",
+                validateField: true,
+                showRating: true
+            },
+            {
+                id: 4,
+                question: "What's your block or tower name?",
+                inputType: "smartSelect",
+                field: "blockName",
+                dynamicOptions: true
+            },
+            {
+                id: 5,
+                question: "What's your relation with this apartment?",
+                inputType: "quickReply",
+                field: "memberType",
+                options: ["Owner", "Owner Family", "Tenant", "Tenant Family", "Staff"],
+                showRating: true
+            },
+            {
+                id: 6,
+                question: "What's your apartment status?",
+                inputType: "quickReply",
+                field: "apartmentStatus",
+                options: ["Staying in Apartment", "Rented Out", "Available to Let"],
+                conditionalField: "memberType",
+                conditionalValues: ["Owner", "Owner Family"],
+                skipIfNotMatched: true
+            },
+            {
+                id: 7,
+                question: "When are you planning to move in? 📅",
+                inputType: "quickReply",
+                field: "moveInDate",
+                options: ["Already moved in", "Within 7 days", "Within 30 days", "Custom date"]
+            },
+            {
+                id: 8,
+                question: "Great! Now let's verify your identity. Please upload your verification documents (Aadhar Card, PAN Card, or Passport). You can upload multiple documents.",
+                inputType: "fileUpload",
+                field: "verificationDocs",
+                showRating: true
+            },
+            {
+                id: 9,
+                question: "Almost done! 🎉 Please review your information and we'll send a verification code to your registered phone number.",
+                inputType: "review",
+                field: "finalReview",
+                isLast: true
+            }
+        ];
+
+        // State management
+        let currentPhase = 0;
+        let userData = {
+            name: "User", // Pre-filled from Google Sign-in
+            email: "user@gmail.com", // Pre-filled from Google Sign-in
+            phone: "+91 98765 43210" // Pre-filled from Phone Sign-in
+        };
+        let currentRating = 0;
+        let uploadedFiles = [];
+        let nearbyApartments = [
+            { name: "Trident Galaxy", location: "Patia, Bhubaneswar", distance: "0.8 km" },
+            { name: "Utkal Heights", location: "Chandrasekharpur, Bhubaneswar", distance: "1.2 km" },
+            { name: "Assotech Pride", location: "Nayapalli, Bhubaneswar", distance: "1.5 km" },
+            { name: "DN Homes Madanpur", location: "Madanpur, Bhubaneswar", distance: "2.3 km" },
+            { name: "MJ Icon", location: "Tamando, Bhubaneswar", distance: "2.7 km" }
+        ];
+
+        // Apartment structure database (Backend simulation)
+        const apartmentDatabase = {
+            "Trident Galaxy": {
+                blocks: ["Tower A", "Tower B", "Tower C"],
+                floorsPerBlock: { "Tower A": 18, "Tower B": 18, "Tower C": 15 },
+                flatsPerFloor: { "Tower A": 6, "Tower B": 6, "Tower C": 4 },
+                flatNumbers: ["101", "102", "103", "104", "105", "106", "201", "202", "301", "401", "501", "601", "701", "801"]
+            },
+            "Utkal Heights": {
+                blocks: ["Block A", "Block B", "Block C"],
+                floorsPerBlock: { "Block A": 12, "Block B": 10, "Block C": 12 },
+                flatsPerFloor: { "Block A": 4, "Block B": 6, "Block C": 4 },
+                flatNumbers: ["101", "102", "103", "104", "201", "202", "203", "301", "401", "501"]
+            },
+            "Assotech Pride": {
+                blocks: ["North Wing", "South Wing"],
+                floorsPerBlock: { "North Wing": 15, "South Wing": 15 },
+                flatsPerFloor: { "North Wing": 8, "South Wing": 8 },
+                flatNumbers: ["101", "102", "103", "201", "202", "301", "302", "401", "501"]
+            },
+            "DN Homes Madanpur": {
+                blocks: ["Phase 1", "Phase 2", "Phase 3"],
+                floorsPerBlock: { "Phase 1": 10, "Phase 2": 12, "Phase 3": 10 },
+                flatsPerFloor: { "Phase 1": 4, "Phase 2": 6, "Phase 3": 4 },
+                flatNumbers: ["101", "102", "103", "201", "202", "301", "401", "501"]
+            },
+            "MJ Icon": {
+                blocks: ["Tower 1", "Tower 2"],
+                floorsPerBlock: { "Tower 1": 14, "Tower 2": 14 },
+                flatsPerFloor: { "Tower 1": 6, "Tower 2": 6 },
+                flatNumbers: ["101", "102", "103", "104", "201", "202", "301", "401", "501"]
+            }
+        };
+
+        // Initialize chat
+        function init() {
+            showBotMessage(registrationPhases[0].question);
+        }
+
+        // Show bot message with typing indicator
+        function showBotMessage(message, delay = 1000) {
+            showTypingIndicator();
+            
+            setTimeout(() => {
+                hideTypingIndicator();
+                const messageText = replacePlaceholders(message);
+                addMessage(messageText, 'bot');
+                
+                // Show appropriate UI based on input type
+                const phase = registrationPhases[currentPhase];
+                if (phase) {                if (phase.inputType === 'quickReply') {
+                    showQuickReplies(phase.options);
+                } else if (phase.inputType === 'location') {
+                    showLocationDialog();
+                } else if (phase.inputType === 'apartmentSelect') {
+                    showApartmentDropdown();
+                } else if (phase.inputType === 'smartSelect' && phase.dynamicOptions) {
+                    showBlockSelection();
+                } else if (phase.inputType === 'fileUpload') {
+                    showFileUpload();
+                } else if (phase.inputType === 'review') {
+                    showReviewSummary();
+                }
+                }
+                
+                scrollToBottom();
+            }, delay);
+        }
+
+        // Replace placeholders in messages
+        function replacePlaceholders(message) {
+            let result = message;
+            Object.keys(userData).forEach(key => {
+                result = result.replace(`{${key}}`, userData[key]);
+            });
+            return result;
+        }
+
+        // Add message to chat
+        function addMessage(text, type) {
+            const chatContainer = document.getElementById('chatContainer');
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `message ${type}`;
+            
+            const avatar = document.createElement('div');
+            avatar.className = `message-avatar ${type}`;
+            avatar.innerHTML = type === 'bot' ? 'SA' : '<i class="fas fa-user"></i>';
+            
+            const bubble = document.createElement('div');
+            bubble.className = 'message-bubble';
+            bubble.textContent = text;
+            
+            messageDiv.appendChild(avatar);
+            messageDiv.appendChild(bubble);
+            chatContainer.appendChild(messageDiv);
+        }
+
+        // Show typing indicator
+        function showTypingIndicator() {
+            const chatContainer = document.getElementById('chatContainer');
+            const typingDiv = document.createElement('div');
+            typingDiv.className = 'typing-indicator';
+            typingDiv.id = 'typingIndicator';
+            
+            const avatar = document.createElement('div');
+            avatar.className = 'message-avatar bot';
+            avatar.innerHTML = 'SA';
+            
+            const dots = document.createElement('div');
+            dots.className = 'typing-dots';
+            dots.innerHTML = '<span class="typing-dot"></span><span class="typing-dot"></span><span class="typing-dot"></span>';
+            
+            typingDiv.appendChild(avatar);
+            typingDiv.appendChild(dots);
+            chatContainer.appendChild(typingDiv);
+            scrollToBottom();
+        }
+
+        // Hide typing indicator
+        function hideTypingIndicator() {
+            const indicator = document.getElementById('typingIndicator');
+            if (indicator) {
+                indicator.remove();
+            }
+        }
+
+        // Show quick reply buttons
+        function showQuickReplies(options) {
+            const chatContainer = document.getElementById('chatContainer');
+            const repliesDiv = document.createElement('div');
+            repliesDiv.className = 'quick-replies';
+            repliesDiv.id = 'quickReplies';
+            
+            options.forEach(option => {
+                const btn = document.createElement('button');
+                btn.className = 'quick-reply-btn';
+                btn.textContent = option;
+                btn.onclick = () => handleQuickReply(option);
+                repliesDiv.appendChild(btn);
+            });
+            
+            chatContainer.appendChild(repliesDiv);
+            scrollToBottom();
+        }
+
+        // Handle quick reply selection
+        function handleQuickReply(value) {
+            const quickReplies = document.getElementById('quickReplies');
+            if (quickReplies) {
+                quickReplies.remove();
+            }
+            
+            addMessage(value, 'user');
+            processUserInput(value);
+        }
+
+        // Send message
+        function sendMessage() {
+            const input = document.getElementById('userInput');
+            const message = input.value.trim();
+            
+            if (message) {
+                // Check for change requests
+                const lowerMessage = message.toLowerCase();
+                if (lowerMessage.includes('change apartment') || lowerMessage.includes('change flat') || 
+                    lowerMessage.includes('change block') || lowerMessage.includes('wrong apartment') ||
+                    lowerMessage.includes('wrong flat') || lowerMessage.includes('wrong block')) {
+                    handleChangeRequest(lowerMessage);
+                    input.value = '';
+                    return;
+                }
+                
+                addMessage(message, 'user');
+                input.value = '';
+                processUserInput(message);
+            }
+        }
+
+        // Handle change requests
+        function handleChangeRequest(message) {
+            addMessage(message, 'user');
+            
+            if (message.includes('apartment')) {
+                // Reset to apartment selection
+                currentPhase = 1;
+                userData.apartment = null;
+                userData.flatNumber = null;
+                userData.blockName = null;
+                showBotMessage("No problem! Let me help you select a different apartment. Would you like to see apartments near your location again?", 1000);
+            } else if (message.includes('flat') || message.includes('house')) {
+                // Reset to flat selection
+                if (!userData.apartment) {
+                    showBotMessage("Please select an apartment first before changing the flat number.", 1000);
+                } else {
+                    currentPhase = 2;
+                    userData.flatNumber = null;
+                    userData.blockName = null;
+                    showBotMessage("Sure! Let's update your flat number. What's the correct flat/unit number?", 1000);
+                }
+            } else if (message.includes('block') || message.includes('tower')) {
+                // Reset to block selection
+                if (!userData.flatNumber) {
+                    showBotMessage("Please enter your flat number first before selecting a block.", 1000);
+                } else {
+                    currentPhase = 3;
+                    userData.blockName = null;
+                    showBotMessage("Okay! Let's update your block/tower. Which block are you in?", 1000);
+                    showBlockSelection();
+                }
+            }
+        }
+
+        // Process user input
+        function processUserInput(message) {
+            const phase = registrationPhases[currentPhase];
+            
+            // Validate flat number if needed
+            if (phase.field === 'flatNumber' && phase.validateField) {
+                validateFlatNumber(message);
+                return;
+            }
+            
+            userData[phase.field] = message;
+            
+            // Update progress
+            updateProgress();
+            
+            // Auto scroll to bottom
+            scrollToBottom();
+            
+            // Check if rating should be shown
+            if (phase.showRating) {
+                setTimeout(() => {
+                    showRatingOverlay();
+                }, 500);
+            } else {
+                moveToNextPhase();
+            }
+        }
+
+        // Validate flat number against apartment database
+        function validateFlatNumber(flatInput) {
+            const apartment = userData.apartment;
+            if (!apartment || !apartmentDatabase[apartment]) {
+                userData.flatNumber = flatInput;
+                updateProgress();
+                moveToNextPhase();
+                return;
+            }
+            
+            const cleanInput = flatInput.toUpperCase().replace(/[^0-9A-Z]/g, '');
+            const apartmentData = apartmentDatabase[apartment];
+            const validFlats = apartmentData.flatNumbers;
+            
+            // Check if exact match exists
+            const exactMatch = validFlats.find(flat => flat === cleanInput);
+            
+            if (exactMatch) {
+                userData.flatNumber = exactMatch;
+                updateProgress();
+                showBotMessage(`Great! Flat ${exactMatch} confirmed. ✓`, 500);
+                setTimeout(() => {
+                    if (registrationPhases[currentPhase].showRating) {
+                        showRatingOverlay();
+                    } else {
+                        moveToNextPhase();
+                    }
+                }, 1500);
+            } else {
+                // Find similar flats
+                const similarFlats = validFlats.filter(flat => 
+                    flat.includes(cleanInput) || cleanInput.includes(flat) || 
+                    levenshteinDistance(flat, cleanInput) <= 2
+                );
+                
+                if (similarFlats.length > 0) {
+                    showFlatConfirmation(flatInput, similarFlats);
+                } else {
+                    showFlatNotFound(flatInput);
+                }
+            }
+        }
+
+        // Calculate Levenshtein distance for fuzzy matching
+        function levenshteinDistance(str1, str2) {
+            const matrix = [];
+            for (let i = 0; i <= str2.length; i++) {
+                matrix[i] = [i];
+            }
+            for (let j = 0; j <= str1.length; j++) {
+                matrix[0][j] = j;
+            }
+            for (let i = 1; i <= str2.length; i++) {
+                for (let j = 1; j <= str1.length; j++) {
+                    if (str2.charAt(i - 1) === str1.charAt(j - 1)) {
+                        matrix[i][j] = matrix[i - 1][j - 1];
+                    } else {
+                        matrix[i][j] = Math.min(
+                            matrix[i - 1][j - 1] + 1,
+                            matrix[i][j - 1] + 1,
+                            matrix[i - 1][j] + 1
+                        );
+                    }
+                }
+            }
+            return matrix[str2.length][str1.length];
+        }
+
+        // Show flat confirmation dialog
+        function showFlatConfirmation(userInput, suggestions) {
+            const chatContainer = document.getElementById('chatContainer');
+            const confirmDiv = document.createElement('div');
+            confirmDiv.className = 'location-dialog';
+            confirmDiv.id = 'flatConfirmDialog';
+            
+            let suggestionsHTML = '';
+            suggestions.forEach(flat => {
+                suggestionsHTML += `
+                    <button class="quick-reply-btn" onclick="confirmFlat('${flat}')" style="margin: 8px 4px;">
+                        <i class="fas fa-house"></i> Flat ${flat}
+                    </button>
+                `;
+            });
+            
+            confirmDiv.innerHTML = `
+                <div class="location-dialog-header">
+                    <span class="location-icon"><i class="fas fa-question-circle"></i></span>
+                    <div>
+                        <h4>Is this your flat?</h4>
+                        <p>You entered "${userInput}". Did you mean one of these?</p>
+                    </div>
+                </div>
+                <div style="display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px;">
+                    ${suggestionsHTML}
+                </div>
+                <div class="location-buttons">
+                    <button class="location-btn location-btn-secondary" onclick="changeFlatInput()">
+                        <i class="fas fa-edit"></i> Change Flat Number
+                    </button>
+                    <button class="location-btn location-btn-secondary" onclick="changeApartment()">
+                        <i class="fas fa-building"></i> Change Apartment
+                    </button>
+                </div>
+            `;
+            chatContainer.appendChild(confirmDiv);
+            scrollToBottom();
+        }
+
+        // Show flat not found message
+        function showFlatNotFound(userInput) {
+            const chatContainer = document.getElementById('chatContainer');
+            const notFoundDiv = document.createElement('div');
+            notFoundDiv.className = 'location-dialog';
+            notFoundDiv.id = 'flatNotFoundDialog';
+            notFoundDiv.innerHTML = `
+                <div class="location-dialog-header">
+                    <span class="location-icon" style="color: #ef4444;"><i class="fas fa-exclamation-triangle"></i></span>
+                    <div>
+                        <h4>Flat Not Found</h4>
+                        <p>We couldn't find flat "${userInput}" in ${userData.apartment}.</p>
+                    </div>
+                </div>
+                <div class="location-buttons">
+                    <button class="location-btn location-btn-primary" onclick="changeFlatInput()">
+                        <i class="fas fa-edit"></i> Re-enter Flat Number
+                    </button>
+                    <button class="location-btn location-btn-secondary" onclick="changeApartment()">
+                        <i class="fas fa-building"></i> Change Apartment
+                    </button>
+                </div>
+            `;
+            chatContainer.appendChild(notFoundDiv);
+            scrollToBottom();
+        }
+
+        // Confirm flat selection
+        function confirmFlat(flatNumber) {
+            const dialog = document.getElementById('flatConfirmDialog');
+            if (dialog) dialog.remove();
+            
+            userData.flatNumber = flatNumber;
+            addMessage(`Flat ${flatNumber}`, 'user');
+            updateProgress();
+            
+            showBotMessage(`Perfect! Flat ${flatNumber} confirmed. ✓`, 500);
+            setTimeout(() => {
+                if (registrationPhases[currentPhase].showRating) {
+                    showRatingOverlay();
+                } else {
+                    moveToNextPhase();
+                }
+            }, 1500);
+        }
+
+        // Change flat input
+        function changeFlatInput() {
+            const dialog = document.getElementById('flatConfirmDialog') || document.getElementById('flatNotFoundDialog');
+            if (dialog) dialog.remove();
+            
+            showBotMessage("No problem! Please enter the correct flat/unit number.", 1000);
+            document.getElementById('userInput').focus();
+        }
+
+        // Change apartment
+        function changeApartment() {
+            const dialog = document.getElementById('flatConfirmDialog') || document.getElementById('flatNotFoundDialog');
+            if (dialog) dialog.remove();
+            
+            addMessage("I want to change apartment", 'user');
+            currentPhase = 1;
+            userData.apartment = null;
+            userData.flatNumber = null;
+            userData.blockName = null;
+            showBotMessage("Sure! Let's select the correct apartment. Would you like to see apartments near your location?", 1000);
+        }
+
+        // Move to next phase
+        function moveToNextPhase() {
+            currentPhase++;
+            
+            if (currentPhase < registrationPhases.length) {
+                const nextPhase = registrationPhases[currentPhase];
+                
+                // Check if phase should be skipped based on conditional logic
+                if (nextPhase.conditionalField && nextPhase.conditionalValues) {
+                    const fieldValue = userData[nextPhase.conditionalField];
+                    if (!nextPhase.conditionalValues.includes(fieldValue)) {
+                        if (nextPhase.skipIfNotMatched) {
+                            moveToNextPhase(); // Skip this phase
+                            return;
+                        }
+                    }
+                }
+                
+                showBotMessage(nextPhase.question, 1500);
+            } else {
+                completeRegistration();
+            }
+        }
+
+        // Update progress bar
+        function updateProgress() {
+            const progress = ((currentPhase + 1) / registrationPhases.length) * 100;
+            document.getElementById('progressFill').style.width = progress + '%';
+            document.getElementById('progressText').textContent = Math.round(progress) + '% Complete';
+        }
+
+        // Show rating overlay
+        function showRatingOverlay() {
+            document.getElementById('ratingOverlay').classList.add('active');
+        }
+
+        // Set rating
+        function setRating(rating) {
+            currentRating = rating;
+            const stars = document.querySelectorAll('.star');
+            stars.forEach((star, index) => {
+                if (index < rating) {
+                    star.classList.add('active');
+                } else {
+                    star.classList.remove('active');
+                }
+            });
+        }
+
+        // Continue after rating
+        function continueAfterRating() {
+            document.getElementById('ratingOverlay').classList.remove('active');
+            currentRating = 0;
+            setRating(0);
+            moveToNextPhase();
+        }
+
+        // Complete registration
+        function completeRegistration() {
+            showBotMessage("🎊 Thank you for completing your registration! Your account is now under review by our admin team. You'll receive a notification once the verification is complete and you'll be able to access the dashboard. This usually takes 24-48 hours. 📧", 1500);
+        }
+
+        // Scroll to bottom with smooth behavior
+        function scrollToBottom() {
+            setTimeout(() => {
+                const chatContainer = document.getElementById('chatContainer');
+                chatContainer.scrollTo({
+                    top: chatContainer.scrollHeight,
+                    behavior: 'smooth'
+                });
+            }, 100);
+        }
+
+        // Toggle AI sidebar
+        function toggleAISidebar() {
+            const sidebar = document.getElementById('aiSidebar');
+            sidebar.classList.toggle('open');
+        }
+
+        // Show help answer
+        function showHelpAnswer(topic) {
+            const answers = {
+                documents: "You'll need: 1) Government ID (Aadhar/Passport), 2) Proof of residence, 3) Move-in approval from owner (for tenants). Upload clear photos during verification.",
+                verification: "Verification typically takes 24-48 hours. Our team reviews your documents and apartment details. You'll receive a notification once approved!",
+                amenities: "Your apartment offers: Swimming pool, Gym, Clubhouse, Kids play area, Jogging track, Sports court, and Party hall. All bookable through the app!",
+                payments: "View and pay maintenance bills directly in the app. Set up auto-pay for convenience. Track payment history and get receipts instantly.",
+                family: "After registration, go to Profile → Family Members → Add Member. Each family member gets their own access card and app login.",
+                booking: "Go to Facilities → Select amenity → Choose date & time → Confirm booking. Cancel up to 2 hours before your slot for full refund.",
+                visitors: "Pre-approve visitors by adding their details in Visitor Management. They'll receive a QR code for contactless entry. Valid for 24 hours.",
+                emergency: "Quick dial: Security (24/7), Ambulance, Fire, Police. All saved in Emergency tab. One-tap calling available."
+            };
+            
+            alert(answers[topic]);
+        }
+
+        // Send sidebar message
+        function sendSidebarMessage() {
+            const input = document.getElementById('sidebarInput');
+            if (input.value.trim()) {
+                alert("AI: I'm here to help! Please select a help card above for instant answers, or continue with your registration.");
+                input.value = '';
+            }
+        }
+
+        // Handle mic click - Open AI Visualizer
+        function handleMicClick() {
+            document.getElementById('aiVisualizer').classList.add('active');
+            // Simulate voice recognition
+            setTimeout(() => {
+                document.querySelector('.visualizer-status').textContent = 'Processing your voice...';
+            }, 2000);
+        }
+
+        // Close AI Visualizer
+        function closeVisualizer() {
+            document.getElementById('aiVisualizer').classList.remove('active');
+            document.querySelector('.visualizer-status').textContent = 'Speak now to interact with AI';
+        }
+
+        // Call Support
+        function callSupport() {
+            if (confirm('Would you like to call our support executive?\n\n📞 +91 80 1234 5678\n\nAvailable: 24/7')) {
+                window.location.href = 'tel:+918012345678';
+            }
+        }
+
+        // Show Location Dialog
+        function showLocationDialog() {
+            const chatContainer = document.getElementById('chatContainer');
+            const dialogDiv = document.createElement('div');
+            dialogDiv.className = 'location-dialog';
+            dialogDiv.id = 'locationDialog';
+            dialogDiv.innerHTML = `
+                <div class="location-dialog-header">
+                    <span class="location-icon"><i class="fas fa-location-crosshairs"></i></span>
+                    <div>
+                        <h4>Enable Location Access</h4>
+                        <p>We'll show you apartments near your current location for faster registration.</p>
+                    </div>
+                </div>
+                <div class="location-buttons">
+                    <button class="location-btn location-btn-primary" onclick="allowLocation()">
+                        <i class="fas fa-location-crosshairs"></i> Allow Location
+                    </button>
+                    <button class="location-btn location-btn-secondary" onclick="manualApartmentEntry()">
+                        <i class="fas fa-keyboard"></i> Enter Manually
+                    </button>
+                </div>
+            `;
+            chatContainer.appendChild(dialogDiv);
+            scrollToBottom();
+        }
+
+        // Allow Location
+        function allowLocation() {
+            const dialog = document.getElementById('locationDialog');
+            if (dialog) dialog.remove();
+            
+            addMessage("Location enabled ✓", 'user');
+            userData.locationEnabled = true;
+            userData.locationPermission = "allowed";
+            
+            updateProgress();
+            
+            setTimeout(() => {
+                showBotMessage("Perfect! I found " + nearbyApartments.length + " apartments near you. Let me show you the options.", 1000);
+                setTimeout(() => {
+                    moveToNextPhase();
+                }, 1500);
+            }, 500);
+        }
+
+        // Manual Apartment Entry
+        function manualApartmentEntry() {
+            const dialog = document.getElementById('locationDialog');
+            if (dialog) dialog.remove();
+            
+            addMessage("I'll enter manually", 'user');
+            userData.locationEnabled = false;
+            userData.locationPermission = "manual";
+            
+            updateProgress();
+            
+            setTimeout(() => {
+                moveToNextPhase();
+            }, 500);
+        }
+
+        // Show Apartment Dropdown
+        function showApartmentDropdown() {
+            const chatContainer = document.getElementById('chatContainer');
+            const dropdownDiv = document.createElement('div');
+            dropdownDiv.className = 'apartment-dropdown';
+            dropdownDiv.id = 'apartmentDropdown';
+            
+            nearbyApartments.forEach(apt => {
+                const optionDiv = document.createElement('div');
+                optionDiv.className = 'apartment-option';
+                optionDiv.onclick = () => selectApartment(apt.name);
+                optionDiv.innerHTML = `
+                    <div class="apartment-name">${apt.name}</div>
+                    <div class="apartment-location"><i class="fas fa-location-dot"></i> ${apt.location}</div>
+                    <div class="apartment-distance"><i class="fas fa-route"></i> ${apt.distance} away</div>
+                `;
+                dropdownDiv.appendChild(optionDiv);
+            });
+            
+            chatContainer.appendChild(dropdownDiv);
+            scrollToBottom();
+        }
+
+        // Select Apartment
+        function selectApartment(apartmentName) {
+            const dropdown = document.getElementById('apartmentDropdown');
+            if (dropdown) dropdown.remove();
+            
+            handleQuickReply(apartmentName);
+        }
+
+        // Show Block Selection
+        function showBlockSelection() {
+            const apartment = userData.apartment;
+            if (!apartment || !apartmentDatabase[apartment]) {
+                return;
+            }
+            
+            const blocks = apartmentDatabase[apartment].blocks;
+            showQuickReplies(blocks);
+        }
+
+        // Show File Upload
+        function showFileUpload() {
+            const chatContainer = document.getElementById('chatContainer');
+            const uploadDiv = document.createElement('div');
+            uploadDiv.id = 'fileUploadContainer';
+            uploadDiv.innerHTML = `
+                <div class="file-upload-area" id="dropZone" onclick="document.getElementById('fileInput').click()">
+                    <div class="upload-icon"><i class="fas fa-cloud-arrow-up"></i></div>
+                    <div class="upload-text">Click to upload or drag and drop</div>
+                    <div class="upload-hint">Supported: JPG, PNG, PDF (Max 5MB each)</div>
+                    <input type="file" id="fileInput" accept=".jpg,.jpeg,.png,.pdf" multiple style="display: none;" onchange="handleFileSelect(event)">
+                </div>
+                <div id="uploadedFilesList"></div>
+                <button class="quick-reply-btn" onclick="confirmUpload()" style="margin-top: 16px; width: 100%;"><i class="fas fa-circle-check"></i> Continue with ${uploadedFiles.length} document(s)</button>
+            `;
+            chatContainer.appendChild(uploadDiv);
+            
+            // Drag and drop handlers
+            const dropZone = document.getElementById('dropZone');
+            dropZone.addEventListener('dragover', (e) => {
+                e.preventDefault();
+                dropZone.classList.add('dragging');
+            });
+            dropZone.addEventListener('dragleave', () => {
+                dropZone.classList.remove('dragging');
+            });
+            dropZone.addEventListener('drop', (e) => {
+                e.preventDefault();
+                dropZone.classList.remove('dragging');
+                handleFileSelect({ target: { files: e.dataTransfer.files } });
+            });
+            
+            scrollToBottom();
+        }
+
+        // Handle File Select
+        function handleFileSelect(event) {
+            const files = Array.from(event.target.files);
+            files.forEach(file => {
+                if (file.size <= 5 * 1024 * 1024) { // 5MB limit
+                    uploadedFiles.push(file);
+                    displayUploadedFile(file);
+                } else {
+                    alert('File ' + file.name + ' is too large. Maximum size is 5MB.');
+                }
+            });
+        }
+
+        // Display Uploaded File
+        function displayUploadedFile(file) {
+            const listDiv = document.getElementById('uploadedFilesList');
+            const fileDiv = document.createElement('div');
+            fileDiv.className = 'uploaded-file';
+            fileDiv.innerHTML = `
+                <span class="uploaded-file-icon"><i class="fas fa-circle-check"></i></span>
+                <div class="uploaded-file-info">
+                    <div class="uploaded-file-name">${file.name}</div>
+                    <div class="uploaded-file-size">${(file.size / 1024).toFixed(2)} KB</div>
+                </div>
+                <button class="remove-file-btn" onclick="removeFile('${file.name}')"><i class="fas fa-xmark"></i></button>
+            `;
+            listDiv.appendChild(fileDiv);
+        }
+
+        // Remove File
+        function removeFile(fileName) {
+            uploadedFiles = uploadedFiles.filter(f => f.name !== fileName);
+            showFileUpload(); // Refresh display
+        }
+
+        // Confirm Upload
+        function confirmUpload() {
+            if (uploadedFiles.length === 0) {
+                alert('Please upload at least one document.');
+                return;
+            }
+            
+            const container = document.getElementById('fileUploadContainer');
+            if (container) container.remove();
+            
+            addMessage(`Uploaded ${uploadedFiles.length} document(s) ✓`, 'user');
+            userData.verificationDocs = uploadedFiles.map(f => f.name);
+            
+            // Update progress and move to next phase
+            updateProgress();
+            
+            if (registrationPhases[currentPhase].showRating) {
+                setTimeout(() => {
+                    showRatingOverlay();
+                }, 500);
+            } else {
+                moveToNextPhase();
+            }
+        }
+
+        // Show Review Summary
+        function showReviewSummary() {
+            const chatContainer = document.getElementById('chatContainer');
+            const reviewDiv = document.createElement('div');
+            reviewDiv.className = 'location-dialog';
+            reviewDiv.innerHTML = `
+                <h4 style="margin-bottom: 16px;"><i class="fas fa-clipboard-check"></i> Review Your Information</h4>
+                <div style="text-align: left; line-height: 2;">
+                    <div><strong><i class="fas fa-circle-user"></i> Name:</strong> ${userData.name}</div>
+                    <div><strong><i class="fas fa-at"></i> Email:</strong> ${userData.email}</div>
+                    <div><strong><i class="fas fa-mobile-screen"></i> Phone:</strong> ${userData.phone}</div>
+                    <div><strong><i class="fas fa-building"></i> Apartment:</strong> ${userData.apartment || 'N/A'}</div>
+                    <div><strong><i class="fas fa-house"></i> Flat Number:</strong> ${userData.flatNumber || 'N/A'}</div>
+                    <div><strong><i class="fas fa-layer-group"></i> Block:</strong> ${userData.blockName || 'N/A'}</div>
+                    <div><strong><i class="fas fa-id-badge"></i> Type:</strong> ${userData.memberType || 'N/A'}</div>
+                    ${userData.apartmentStatus ? `<div><strong><i class="fas fa-house-circle-check"></i> Status:</strong> ${userData.apartmentStatus}</div>` : ''}
+                    <div><strong><i class="fas fa-calendar-days"></i> Move-in:</strong> ${userData.moveInDate || 'N/A'}</div>
+                    <div><strong><i class="fas fa-folder-open"></i> Documents:</strong> ${uploadedFiles.length} uploaded</div>
+                </div>
+                <button class="quick-reply-btn" onclick="confirmRegistration()" style="margin-top: 20px; width: 100%;"><i class="fas fa-circle-check"></i> Confirm & Complete Registration</button>
+            `;
+            chatContainer.appendChild(reviewDiv);
+            scrollToBottom();
+        }
+
+        // Confirm Registration
+        function confirmRegistration() {
+            addMessage("Confirmed ✓", 'user');
+            completeRegistration();
+        }
+
+        // Enter key to send
+        document.getElementById('userInput').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                sendMessage();
+            }
+        });
+
+        // Generate unique chat session ID
+        function generateChatId() {
+            const now = new Date();
+            const year = now.getFullYear();
+            const random = Math.floor(Math.random() * 9000) + 1000;
+            return `CH-${year}-${random}`;
+        }
+
+        // Initialize on load
+        window.onload = function() {
+            // Generate and display chat ID
+            document.getElementById('chatSessionId').textContent = generateChatId();
+            init();
+        };
+    </script>
+</body>
+</html>
